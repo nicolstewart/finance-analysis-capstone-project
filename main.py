@@ -15,6 +15,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import datetime
 
+# Set style
+sns.set_style("whitegrid")
 
 #=======================================================================================
 # Dates
@@ -34,7 +36,7 @@ C = yf.download("C", start=start, end=end, multi_level_index=False)
 GS = yf.download("GS", start=start, end=end, multi_level_index=False)
 # JPMorgan Chase
 JPM = yf.download("JPM", start=start, end=end, multi_level_index=False)
-#Morgan Stanley
+# Morgan Stanley
 MS = yf.download("MS", start=start, end=end, multi_level_index=False)
 # Wells Fargo
 WFC = yf.download("WFC", start=start, end=end, multi_level_index=False)
@@ -50,7 +52,9 @@ bank_stocks = pd.concat([BAC, C, GS, JPM, MS, WFC], axis=1, keys=tickers)
 bank_stocks.columns.names = ["Bank Ticker", "Stock Info"]
 print(bank_stocks.head())
 
+#=======================================================================================
 # Exploratory Data Analysis
+#=======================================================================================
 print(bank_stocks.xs(
         key="Close",
         axis=1,
@@ -67,5 +71,25 @@ print(returns.head())
 
 # Creating a pairplot
 sns.pairplot(returns.dropna())
-plt.suptitle("Pairwise Relationships of Daily Stock Retunrs (2006-2016", y=1.02)
+plt.suptitle("Pairwise Relationships of Daily Stock Returns (2006-2016", y=1.02)
 plt.show()
+
+# Finding worst and best day returns of each bank
+print("=" * 60)
+print("Worst Daily Returns for Each Bank (2006-2016)")
+print("=" * 60)
+print(returns.idxmin())
+
+print()
+
+print("=" * 60)
+print("Best Single Day Gain for Each Bank (2006–2016)")
+print("=" * 60)
+print(returns.idxmax())
+
+# Standard deviation of returns
+print("=" * 60)
+print("Standard Deviation of Returns")
+print("=" * 60)
+print(returns.std())
+
