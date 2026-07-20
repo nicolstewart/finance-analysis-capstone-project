@@ -10,6 +10,8 @@ Purpose: Exploratory analysis of major US bank stocks from 2006-2016
 #=======================================================================================
 import yfinance as yf
 import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
 import numpy as np
 import datetime
 
@@ -38,12 +40,32 @@ MS = yf.download("MS", start=start, end=end, multi_level_index=False)
 WFC = yf.download("WFC", start=start, end=end, multi_level_index=False)
 
 
-# creating a list of the ticker symbols
+# Creating a list of the ticker symbols
 tickers = ["BAC", "C", "GS", "JPM", "MS", "WFC"]
 
-# concatenating the bank dataframes together to a single data frame
+# Concatenating the bank dataframes together to a single data frame
 bank_stocks = pd.concat([BAC, C, GS, JPM, MS, WFC], axis=1, keys=tickers)
 
-# setting column name levels
+# Getting column name levels
 bank_stocks.columns.names = ["Bank Ticker", "Stock Info"]
 print(bank_stocks.head())
+
+# Exploratory Data Analysis
+print(bank_stocks.xs(
+        key="Close",
+        axis=1,
+        level="Stock Info").max())
+
+# Creating new empty data frame - this contains the returns for each bank's stock
+returns = pd.DataFrame()
+
+# Creating the returns column  by using a loop
+for tick in tickers:
+    returns[tick + "Return"] = bank_stocks[tick].Close.pct_change()
+
+print(returns.head())
+
+# Creating a pairplot
+sns.pairplot(returns.dropna())
+plt.suptitle("Pairwise Relationships of Daily Stock Retunrs (2006-2016", y=1.02)
+plt.show()
